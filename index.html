@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Puzzle Siaoyii</title>
+<meta name="claude:search" content="Game puzzle merge-3 sederhana. Geser dua gambar yang sama supaya bergabung jadi bentuk berikutnya sampai final form. Ada tombol isi ulang dan efek suara. Mirip game merge di TikTok.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a2a;--mut:#6b7777;--ac:#1f7a5c;--line:#dcd8cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a19;--card:#1f2827;--ink:#eef3f1;--mut:#93a39f;--ac:#4cc79e;--line:#33403e}}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 14px}
+h1{font-size:1.5rem;margin:0 0 4px}p.s{margin:0 0 16px;color:var(--mut);font-size:.92rem;text-align:center;max-width:380px}
+#bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-weight:700}
+#bar span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(92vw,400px)}
+.c{aspect-ratio:1/1;width:100%;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:clamp(2.2rem,12vw,3.8rem);cursor:pointer;overflow:hidden;user-select:none;position:relative;padding:0;color:inherit}
+.c img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.c.e{border-style:dashed;cursor:default;background:transparent}
+.c{touch-action:none;cursor:grab}.c.e{cursor:default}.c.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card))}.ghost{opacity:.25}.fly{position:fixed;z-index:50;pointer-events:none;margin:0;transform:scale(1.1);box-shadow:0 10px 24px #0004;cursor:grabbing}
+.pop{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}.fade{animation:fade var(--fd,2.2s) ease-in both}@keyframes fade{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+button.b{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 22px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#path{display:flex;gap:6px;align-items:center;margin-top:18px;font-size:1.6rem;flex-wrap:wrap;justify-content:center}
+#path i{font-style:normal;color:var(--mut);font-size:1rem}
+#path label{cursor:default;width:46px;height:46px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--card)}
+#path img{width:100%;height:100%;object-fit:contain}
+#msg{min-height:1.4em;margin-top:12px;font-weight:700;color:var(--ac);text-align:center}
+small{color:var(--mut);margin-top:8px;font-size:.8rem}
+</style></head><body>
+<h1>Puzzle Siaoyii HAHAHAHAHAHA</h1>
+<p class="s">geser dan gabung fotonya</p>
+<div id="bar"><span>Tertinggi: <b id="top">1</b></span></div>
+<div id="board"></div>
+<div class="row"><button class="b" id="refill">Isi ulang foto</button><button class="b g" id="reset">Restart</button></div>
+<div id="msg"></div>
+<div id="path"></div>
+
+<script>
+/* File gambar: images/form1..6.jpg | File suara: sounds/*.mp3 */
+const SND={m:["sounds/one.mp3","sounds/one2.mp3","sounds/two.mp3","sounds/four.mp3","sounds/five.mp3"],o2:"sounds/one2.mp3",r:"sounds/three.mp3",l:"sounds/six.mp3"};
+const FD=1.79;document.documentElement.style.setProperty("--fd",FD+"s");
+const AUD={};
+const N=3,LV=[{e:"🌴",n:"Siaoyi mini"},{e:"🍽️",n:"Siaoyi matcha"},{e:"🍱",n:"Siaoyi susu coklat"},{e:"🏫",n:"Siaoyi kacang merah"},{e:"🧑‍🍳",n:"Siaoyi basic form"},{e:"👑",n:"Princess Siaoyi"}];
+const imgs={0:"images/form1.jpg",1:"images/form2.jpg",2:"images/form3.jpg",3:"images/form4.jpg",4:"images/form5.jpg",5:"images/form6.jpg"};let g,score,best;
+const $=id=>document.getElementById(id);
+let flip=0;
+function play(k){try{let key=k;if(k===0||k===1)key=(flip^=1)?"o1":"o2";
+const u=key==="r"?SND.r:key==="l"?SND.l:key==="w"?SND.m[1]:key==="o1"?SND.m[0]:key==="o2"?SND.o2:SND.m[k];
+const a=(AUD[key]=AUD[key]||new Audio(u)).cloneNode();a.volume=.9;a.play().catch(()=>{})}catch(e){}}
+function face(l){return imgs[l]?`<img src="${imgs[l]}" alt="">`:LV[l].e}
+function init(){g=Array(N*N).fill(-1);score=0;best=0;$("msg").textContent="";draw();left=4;flip=0;lab();refillAnim()}
+function fill(snd=true){let n=0;g.forEach((v,i)=>{if(v<0){g[i]=0;n++}});if(n&&snd)play();return n}
+function nb(i){const r=i/N|0,c=i%N,o=[];if(r)o.push(i-N);if(r<N-1)o.push(i+N);if(c)o.push(i-1);if(c<N-1)o.push(i+1);return o}
+function draw(newI=-1){const b=$("board");b.innerHTML="";g.forEach((v,i)=>{const d=document.createElement("div");d.className="c"+(v<0?" e":"")+((i===newI||(Array.isArray(newI)&&newI.includes(i)))?(slow?" fade":" pop"):"");d.dataset.i=i;d.innerHTML=v<0?"":face(v);if(v>=0)d.onpointerdown=e=>start(e,i,d);b.appendChild(d)});
+ best=Math.max(best,...g.map(v=>v+1));$("top").textContent=best+"/"+LV.length}
+let drag=null;
+function start(e,i,el){e.preventDefault();if(busy)return;const r=el.getBoundingClientRect(),f=el.cloneNode(true);f.className="c fly";f.style.cssText=`width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`;document.body.appendChild(f);el.classList.add("ghost");drag={i,f,dx:e.clientX-r.left,dy:e.clientY-r.top,over:null}}
+function cellAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest(".c[data-i]");return c?+c.dataset.i:null}
+addEventListener("pointermove",e=>{if(!drag)return;drag.f.style.left=e.clientX-drag.dx+"px";drag.f.style.top=e.clientY-drag.dy+"px";const t=cellAt(e);if(t!==drag.over){document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));drag.over=t;if(t!==null&&t!==drag.i)$("board").children[t].classList.add("over")}});
+function end(e,cancel){if(!drag)return;const{i,f}=drag;drag=null;f.remove();if(cancel){draw();return}drop(i,cellAt(e))}
+addEventListener("pointerup",e=>end(e));addEventListener("pointercancel",e=>end(e,true));
+function drop(i,t){if(t===null||t===i){draw();return}const a=g[i],b=g[t];
+ if(b<0){g[t]=a;g[i]=-1;$("msg").textContent="";draw(t);return}
+ if(a===b&&a<LV.length-1){g[t]=a+1;g[i]=-1;play(a);
+  $("msg").textContent=a+1===LV.length-1?"🎉 Anjay Ultah":"Jadi "+LV[a+1].n+"!";draw(t);if(a+1===LV.length-1)confetti();stuck();return}
+ g[t]=a;g[i]=b;$("msg").textContent="Beda foto, posisinya ditukar";draw()}
+function stuck(){if(g.includes(-1))return;const c=g.filter(v=>v<LV.length-1);if(new Set(c).size===c.length&&g.every(v=>v<LV.length-1||true)&&!g.includes(LV.length-1)||new Set(c).size===c.length)$("msg").textContent+=" Papan penuh dan tidak ada yang bisa digabung, tekan Mulai baru."}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;let c=$("cf");if(!c){c=document.createElement("canvas");c.id="cf";document.body.appendChild(c)}
+ const x=c.getContext("2d"),d=devicePixelRatio||1,W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;
+ const r=$("board").getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2,col=["#f5c542","#e8573d","#2fa37a","#3b82f6","#e06fbf","#ffffff"];
+ const P=Array.from({length:160},()=>({x:ox,y:oy,vx:(Math.random()-.5)*18,vy:-Math.random()*15-3,w:6+Math.random()*6,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[Math.random()*col.length|0]}));
+ let t=0;(function f(){x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);t++;
+  P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-t/170);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+  if(t<170)requestAnimationFrame(f);else c.remove()})()}
+let busy=false,run=0,slow=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function refillAnim(one=false){const my=++run;busy=true;let any=false,done=false;
+ for(let r=0;r<N;r++){const idx=[];for(let c=0;c<N;c++){const i=r*N+c;if(g[i]<0&&!(one&&done)){g[i]=0;idx.push(i);done=true}}
+  if(!idx.length)continue;any=true;play(one?"l":"r");slow=one;draw(idx);slow=false;if(one)await wait(FD*1000);if(r<N-1)await wait(230);if(my!==run)return any}
+ busy=false;return any}
+let left=4;
+function lab(){const b=$("refill");b.textContent="Isi ulang foto ("+left+")";b.style.opacity=left>0?1:.45}
+$("refill").onclick=async()=>{if(busy)return;const m=$("msg");
+ if(left<=0){m.textContent="Isi ulang sudah habis";return}
+ if(!g.includes(-1)){m.textContent="Tidak ada kotak kosong";return}
+ left--;lab();flip=left===0?0:1;m.textContent="Mengisi ulang...";await refillAnim(left===0);
+ m.textContent=left===0?"Isi ulang terakhir: hanya 1 foto":"Foto diisi ulang. Sisa "+left+"x"};
+$("reset").onclick=init;
+function paths(){const p=$("path");p.innerHTML="";LV.forEach((_,l)=>{const lb=document.createElement("label");lb.title=LV[l].n;lb.innerHTML=face(l);
+ p.appendChild(lb);if(l<LV.length-1){const a=document.createElement("i");a.textContent="→";p.appendChild(a)}})}
+paths();init();
+</script></body></html>
